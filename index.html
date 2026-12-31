@@ -25,22 +25,50 @@
     <!-- OneSignal Push Notifications -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
-      /* سيتم تفعيل هذا الكود لاحقاً بعد إنشاء حساب على موقع OneSignal
-      window.OneSignalDeferred = window.OneSignalDeferred || [];
-      OneSignalDeferred.push(function(OneSignal) {
-        OneSignal.init({
-          appId: "YOUR_ONESIGNAL_APP_ID", // سنقوم باستبدال هذا المعرف لاحقاً
-          safari_web_id: "YOUR_SAFARI_WEB_ID", // اختياري لدعم الآيفون
-          notifyButton: {
-            enable: true, // إظهار زر جرس صغير ليضغط عليه الطالب للاشتراك
-          },
-        });
-      });
-      */
+      (function() {
+        try {
+          var host = (window.location && window.location.hostname) || '';
+          if (host === 'localhost' || host === '127.0.0.1') return;
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function(OneSignal) {
+            try {
+              await OneSignal.init({
+                appId: "9777ee65-83b7-449a-84d6-27a2d8a58e10",
+                safari_web_id: "web.onesignal.auto.2473987d-7114-4e84-8494-f768208d432f",
+                serviceWorkerPath: "3mawsoa/sw.js",
+                serviceWorkerParam: { scope: "/3mawsoa/" },
+                notifyButton: {
+                  enable: true,
+                  text: {
+                    'tip.state.unsubscribed': 'تفعيل الإشعارات',
+                    'tip.state.subscribed': 'الإشعارات مفعّلة ✓',
+                    'tip.state.blocked': 'الإشعارات محظورة من المتصفح',
+                    'message.prenotify': 'اضغط لتفعيل الإشعارات',
+                    'message.action.subscribed': 'تم تفعيل الإشعارات بنجاح!',
+                    'message.action.resubscribed': 'تم تفعيل الإشعارات بنجاح!',
+                    'message.action.unsubscribed': 'تم إيقاف الإشعارات.',
+                    'dialog.main.title': 'إشعارات موسوعة الكنز',
+                    'dialog.main.button.subscribe': 'تفعيل الإشعارات',
+                    'dialog.main.button.unsubscribe': 'إيقاف الإشعارات',
+                    'dialog.blocked.title': 'إعادة تفعيل الإشعارات',
+                    'dialog.blocked.message': 'يرجى السماح بالإشعارات من إعدادات المتصفح.'
+                  }
+                },
+              });
+              if (OneSignal.User && typeof OneSignal.User.addTags === 'function') {
+                await OneSignal.User.addTags({
+                  stage: "p3",
+                  stage_name: "3 إعدادي"
+                });
+              }
+            } catch (err) {}
+          });
+        } catch (err) {}
+      })();
     </script>
-    <script type="module" crossorigin src="./assets/index-7xQK_ZWo.js"></script>
+    <script type="module" crossorigin src="./assets/index-zs17qQkC.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/vendor-DwU_yeCM.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-CUcfd925.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-Co8VuAlE.css">
   </head>
   <body>
     <div id="root"></div>
