@@ -1,6 +1,3 @@
-// تفعيل إشعارات OneSignal v16 بأمان (لا يؤثر على التطبيق إذا تعذر الوصول للخدمة)
-try { importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js"); } catch (e) {}
-
 // Minimal installable Service Worker for Kanz Educational Platform
 const CACHE_NAME = 'kanz-p3-cache-v1'; // تعطيل OneSignal مؤقتاً لضمان تسجيل SW والتثبيت المباشر على كل الشبكات
 

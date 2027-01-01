@@ -29,17 +29,44 @@
         try {
           var host = (window.location && window.location.hostname) || '';
           if (host === 'localhost' || host === '127.0.0.1') return;
+
+          function hideOsBell() {
+            try {
+              var el = document.getElementById('onesignal-bell-container');
+              if (el) el.style.setProperty('display', 'none', 'important');
+              if (!document.getElementById('kanz-hide-os-bell')) {
+                var st = document.createElement('style');
+                st.id = 'kanz-hide-os-bell';
+                st.textContent = '#onesignal-bell-container{display:none!important;visibility:hidden!important;}';
+                (document.head || document.documentElement).appendChild(st);
+              }
+            } catch (e) {}
+          }
+
           window.OneSignalDeferred = window.OneSignalDeferred || [];
           window.OneSignalDeferred.push(async function(OneSignal) {
             try {
+              var isAlreadySubscribed = function() {
+                try {
+                  var opted = Boolean(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
+                  var perm = Boolean(OneSignal.Notifications && OneSignal.Notifications.permission === true);
+                  var nat = (typeof Notification !== 'undefined' && Notification.permission === 'granted');
+                  return opted || perm || nat;
+                } catch (e) {
+                  return false;
+                }
+              };
+
               await OneSignal.init({
                 appId: "9777ee65-83b7-449a-84d6-27a2d8a58e10",
                 safari_web_id: "web.onesignal.auto.2473987d-7114-4e84-8494-f768208d432f",
-                serviceWorkerPath: "3mawsoa/sw.js",
-                serviceWorkerParam: { scope: "/3mawsoa/" },
+                serviceWorkerPath: "3mawsoa/push/OneSignalSDKWorker.js",
+                serviceWorkerParam: { scope: "/3mawsoa/push/" },
                 notifyButton: {
                   enable: true,
-                  showAfterSubscribed: false,
+                  displayPredicate: function() {
+                    return !isAlreadySubscribed();
+                  },
                   text: {
                     'tip.state.unsubscribed': 'تفعيل الإشعارات',
                     'tip.state.subscribed': 'الإشعارات مفعّلة ✓',
@@ -54,15 +81,30 @@
                     'dialog.blocked.title': 'إعادة تفعيل الإشعارات',
                     'dialog.blocked.message': 'يرجى السماح بالإشعارات من إعدادات المتصفح.'
                   }
-                },
+                }
               });
+
+              if (isAlreadySubscribed()) hideOsBell();
+
+              if (OneSignal.Notifications && typeof OneSignal.Notifications.addEventListener === 'function') {
+                OneSignal.Notifications.addEventListener('permissionChange', function(granted) {
+                  if (granted) hideOsBell();
+                });
+              }
+              if (OneSignal.User && OneSignal.User.PushSubscription && typeof OneSignal.User.PushSubscription.addEventListener === 'function') {
+                OneSignal.User.PushSubscription.addEventListener('change', function(ev) {
+                  if (ev && ev.current && ev.current.optedIn) hideOsBell();
+                });
+              }
               if (OneSignal.User && typeof OneSignal.User.addTags === 'function') {
                 await OneSignal.User.addTags({
                   stage: "p3",
                   stage_name: "3 إعدادي"
                 });
               }
-            } catch (err) {}
+            } catch (err) {
+              try { console.warn('OneSignal init:', err); } catch (e) {}
+            }
           });
         } catch (err) {}
       })();
